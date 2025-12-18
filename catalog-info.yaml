@@ -1,0 +1,152 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: backstage-app-fastapi
+  title: FastAPI Example Service
+  description: FastAPI microservice example with full Backstage integration
+  labels:
+    tier: backend
+  annotations:
+    # GitHub integration
+    github.com/project-slug: jhl-labs/backstage-app-fastapi
+
+    # GitHub Actions
+    github.com/workflows: ci.yaml
+
+    # ArgoCD integration
+    argocd/app-name: backstage-app-fastapi
+    argocd/instance-name: main
+
+    # TechDocs
+    backstage.io/techdocs-ref: dir:.
+
+    # Kubernetes
+    backstage.io/kubernetes-id: backstage-app-fastapi
+    backstage.io/kubernetes-namespace: apps
+    backstage.io/kubernetes-label-selector: app=backstage-app-fastapi
+
+    # SonarQube (if available)
+    sonarqube.org/project-key: backstage-app-fastapi
+
+    # Prometheus metrics
+    prometheus.io/rule: container_cpu_usage_seconds_total{pod=~"backstage-app-fastapi.*"}
+    prometheus.io/alert: all
+
+    # Links
+    backstage.io/source-location: url:https://github.com/jhl-labs/backstage-app-fastapi
+  tags:
+    - python
+    - fastapi
+    - backend
+    - api
+  links:
+    - url: https://github.com/jhl-labs/backstage-app-fastapi
+      title: GitHub Repository
+      icon: github
+    - url: https://argocd.euno.work/applications/backstage-app-fastapi
+      title: ArgoCD Application
+      icon: dashboard
+spec:
+  type: service
+  lifecycle: experimental
+  owner: guests
+  system: backstage-examples
+  providesApis:
+    - backstage-app-fastapi-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: backstage-app-fastapi-api
+  title: FastAPI Example API
+  description: REST API provided by FastAPI Example Service
+  annotations:
+    github.com/project-slug: jhl-labs/backstage-app-fastapi
+  tags:
+    - rest
+    - openapi
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: guests
+  system: backstage-examples
+  definition: |
+    openapi: 3.0.0
+    info:
+      title: FastAPI Example API
+      version: 1.0.0
+      description: Example FastAPI service for Backstage
+    servers:
+      - url: https://fastapi.apps.euno.work
+    paths:
+      /:
+        get:
+          summary: Root endpoint
+          responses:
+            '200':
+              description: Welcome message
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+      /health:
+        get:
+          summary: Health check
+          responses:
+            '200':
+              description: Health status
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+      /items:
+        get:
+          summary: Get all items
+          responses:
+            '200':
+              description: List of items
+        post:
+          summary: Create an item
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    price:
+                      type: number
+          responses:
+            '201':
+              description: Item created
+      /items/{item_id}:
+        get:
+          summary: Get item by ID
+          parameters:
+            - name: item_id
+              in: path
+              required: true
+              schema:
+                type: integer
+          responses:
+            '200':
+              description: Item details
+            '404':
+              description: Item not found
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: backstage-examples
+  title: Backstage Example System
+  description: Example applications for demonstrating Backstage capabilities
+spec:
+  owner: guests
+  domain: examples
